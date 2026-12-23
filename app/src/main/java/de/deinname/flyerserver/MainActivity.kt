@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
             serverStatusText.text = "❌ Server-Fehler: $err"
         } else if (FlyerServerService.isRunning) {
             serverStatusText.text = "✅ Server läuft"
-            hitsText.text = "Aufrufe: ${FlyerServerService.hits}"
+            hitsText.text = "Aufrufe: ${FlyerServerService.hits} · APK-Downloads: ${FlyerServerService.apkDownloads}"
         } else {
             serverStatusText.text = "⏹ Server nicht aktiv"
         }
