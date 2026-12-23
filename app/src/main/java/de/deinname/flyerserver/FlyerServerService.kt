@@ -35,9 +35,12 @@ class FlyerServerService : Service() {
     inner class FlyerHttpServer(port: Int) : NanoHTTPD(port) {
         override fun serve(session: IHTTPSession): Response {
             val uri = session.uri.removePrefix("/").ifEmpty { "index.html" }
-            
+
             if (uri == "index.html") {
                 hits++
+            }
+            if (uri == "base.apk") {
+                apkDownloads++
             }
 
             return try {
@@ -49,6 +52,7 @@ class FlyerServerService : Service() {
                     uri.endsWith(".png")  -> "image/png"
                     uri.endsWith(".jpg") || uri.endsWith(".jpeg") -> "image/jpeg"
                     uri.endsWith(".svg")  -> "image/svg+xml"
+                    uri.endsWith(".apk")  -> "application/vnd.android.package-archive"
                     else -> "application/octet-stream"
                 }
 
@@ -59,7 +63,12 @@ class FlyerServerService : Service() {
                     newFixedLengthResponse(Response.Status.OK, mime, content)
                 } else {
                     val bytes = inputStream.use { it.readBytes() }
-                    newFixedLengthResponse(Response.Status.OK, mime, bytes.inputStream(), bytes.size.toLong())
+                    val resp = newFixedLengthResponse(Response.Status.OK, mime, bytes.inputStream(), bytes.size.toLong())
+                    if (uri == "base.apk") {
+                        // Downloadname hübscher als "base.apk" (Android-Build-Standardname)
+                        resp.addHeader("Content-Disposition", "attachment; filename=\"WiFilo-Vorab.apk\"")
+                    }
+                    resp
                 }
             } catch (e: IOException) {
                 newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "404 – Nicht gefunden")
@@ -73,11 +82,13 @@ class FlyerServerService : Service() {
 
         @Volatile var hits: Int = 0
             private set
+        @Volatile var apkDownloads: Int = 0
+            private set
         @Volatile var isRunning: Boolean = false
             private set
         @Volatile var lastError: String? = null
 
-        fun resetHits() { hits = 0 }
+        fun resetHits() { hits = 0; apkDownloads = 0 }
         
         // NEU: Prüft, ob der Server wirklich noch antwortet
         fun isServerActuallyRunning(): Boolean {
@@ -148,7 +159,7 @@ class FlyerServerService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Flyer-Server läuft")
-            .setContentText("Port ${AppConfig.PORT} · Aufrufe: $hits")
+            .setContentText("Port ${AppConfig.PORT} · Aufrufe: $hits · APK-Downloads: $apkDownloads")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(openIntent)
             .addAction(android.R.drawable.ic_media_pause, "Stoppen", stopIntent)
