@@ -67,6 +67,10 @@ class FlyerServerService : Service() {
                     if (uri == "base.apk") {
                         // Downloadname hübscher als "base.apk" (Android-Build-Standardname)
                         resp.addHeader("Content-Disposition", "attachment; filename=\"WiFilo-Vorab.apk\"")
+                        // Browser am ladenden Handy sollen die APK nie cachen, sonst kommt nach einem
+                        // Update auf dem Server noch die alte Datei vom eigenen Browser-Cache zurück.
+                        resp.addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
+                        resp.addHeader("Pragma", "no-cache")
                     }
                     resp
                 }
