@@ -21,6 +21,9 @@
     <!-- Für Android 12 und älter zwingend für Wi-Fi Direct erforderlich -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
+    <!-- Für Handys, die dauerhaft in einer Zone stehen: nach Neustart/Stromausfall automatisch wieder an. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:allowBackup="true"
         android:label="@string/app_name"
@@ -47,5 +50,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="local_http_flyer_server" />
         </service>
+
+        <!-- Startet Server + Wi-Fi-Direct-Gruppe automatisch neu, aber nur wenn die Erlaubnis schon
+             erteilt ist (einmal von Hand über die Buttons). Für fest stehende Handys ohne Aufsicht. -->
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
